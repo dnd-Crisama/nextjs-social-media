@@ -2,19 +2,18 @@
 
 import { useSession } from "@/app/(main)/SessionProvider";
 import { PostData } from "@/lib/types";
-import { cn, formatRelativeDate } from "@/lib/utils";
-import { Media } from "@/generated/prisma";
-import Image from "next/image";
+import { formatRelativeDate } from "@/lib/utils";
+import { MessageSquare } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import Comments from "../comments/Comments";
 import Linkify from "../Linkify";
 import UserAvatar from "../UserAvatar";
 import UserTooltip from "../UserTooltip";
-import PostMoreButton from "./PostMoreButton";
-import LikeButton from "./LikeButton";
 import BookmarkButton from "./BookmarkButton";
-import { useState } from "react";
-import { MessageSquare } from "lucide-react";
-import Comments from "../comments/Comments";
+import LikeButton from "./LikeButton";
+import PostMedia from "./PostMedia";
+import PostMoreButton from "./PostMoreButton";
 
 interface PostProps {
   post: PostData;
@@ -22,7 +21,6 @@ interface PostProps {
 
 export default function Post({ post }: PostProps) {
   const { user } = useSession();
-
   const [showComments, setShowComments] = useState(false);
 
   return (
@@ -31,7 +29,10 @@ export default function Post({ post }: PostProps) {
         <div className="flex flex-wrap gap-3">
           <UserTooltip user={post.user}>
             <Link href={`/users/${post.user.username}`}>
-              <UserAvatar avatarUrl={post.user.avatarUrl} frame={post.user.avatarFrame} />
+              <UserAvatar
+                avatarUrl={post.user.avatarUrl}
+                frame={post.user.avatarFrame}
+              />
             </Link>
           </UserTooltip>
           <div>
@@ -47,15 +48,21 @@ export default function Post({ post }: PostProps) {
               <Link
                 href={`/posts/${post.id}`}
                 className="text-sm text-muted-foreground hover:underline"
-                suppressHydrationWarning>
+                suppressHydrationWarning
+              >
                 {formatRelativeDate(post.createdAt)}
               </Link>
-              {post.updatedAt && new Date(post.updatedAt).getTime() - new Date(post.createdAt).getTime() > 1000 && (
-                <span className="text-xs text-muted-foreground">(edited)</span>
-              )}
+              {post.updatedAt &&
+                new Date(post.updatedAt).getTime() -
+                  new Date(post.createdAt).getTime() >
+                  1000 && (
+                  <span className="text-xs text-muted-foreground">
+                    (edited)
+                  </span>
+                )}
               {post.group && (
                 <>
-                  <span className="text-muted-foreground">·</span>
+                  <span className="text-muted-foreground">&middot;</span>
                   <Link
                     href={`/groups/${post.group.id}`}
                     className="text-sm text-muted-foreground hover:underline"
@@ -72,13 +79,15 @@ export default function Post({ post }: PostProps) {
           className="opacity-0 transition-opacity group-hover/post:opacity-100"
         />
       </div>
+
       <Linkify>
         <div className="whitespace-pre-line break-words">{post.content}</div>
       </Linkify>
-      {!!post.attachments.length && (
-        <MediaPreviews attachments={post.attachments} />
-      )}
+
+      <PostMedia attachments={post.attachments} />
+
       <hr className="text-muted-foreground" />
+
       <div className="flex justify-between gap-5">
         <div className="flex items-center gap-5">
           <LikeButton
@@ -102,62 +111,12 @@ export default function Post({ post }: PostProps) {
           }}
         />
       </div>
+
       {showComments && <Comments post={post} />}
     </article>
   );
 }
 
-interface MediaPreviewsProps {
-  attachments: Media[];
-}
-
-function MediaPreviews({ attachments }: MediaPreviewsProps) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col gap-3",
-        attachments.length > 1 && "sm:grid sm:grid-cols-2",
-      )}
-    >
-      {attachments.map((m) => (
-        <MediaPreview key={m.id} media={m} />
-      ))}
-    </div>
-  );
-}
-
-interface MediaPreviewProps {
-  media: Media;
-}
-
-function MediaPreview({ media }: MediaPreviewProps) {
-  if (media.type === "IMAGE") {
-    return (
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-secondary">
-        <Image
-          src={media.url}
-          alt="Attachment"
-          fill // Sử dụng fill để lấp đầy khung 
-          className="object-fit:cover" // Giúp ảnh không bị méo, tự cắt phần thừa
-        />
-      </div>
-    );
-  }
-
-  if (media.type === "VIDEO") {
-    return (
-      <div>
-        <video
-          src={media.url}
-          controls
-          className="mx-auto size-fit max-h-[30rem] rounded-2xl"
-        />
-      </div>
-    );
-  }
-
-  return <p className="text-destructive">Unsupported media type</p>;
-}
 interface CommentButtonProps {
   post: PostData;
   onClick: () => void;

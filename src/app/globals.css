@@ -100,6 +100,15 @@
   display: none;
 }
 
+.str-chat__channel-header {
+  min-width: 0;
+  flex: 1;
+}
+
+.str-chat__channel-header .str-chat__channel-header-end {
+  min-width: 0;
+}
+
 /* Remove browser focus ring on avatar button — frame image provides the visual boundary */
 button:has(> .user-avatar-wrapper) {
   outline: none !important;

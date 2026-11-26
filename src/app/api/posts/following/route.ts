@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Groups mà user là APPROVED member hoặc là creator
+    // Groups the viewer can access as an approved member or creator.
     const [memberRows, createdGroups] = await Promise.all([
       prisma.groupMember.findMany({
         where: { userId: user.id, status: "APPROVED" },
@@ -28,56 +28,38 @@ export async function GET(req: NextRequest) {
 
     const accessibleGroupIds = [
       ...new Set([
-        ...memberRows.map((r) => r.groupId),
-        ...createdGroups.map((g) => g.id),
+        ...memberRows.map((row) => row.groupId),
+        ...createdGroups.map((group) => group.id),
       ]),
     ];
 
     const posts = await prisma.post.findMany({
       where: {
         status: "PUBLISHED",
+        userId: { not: user.id },
         OR: [
-          // 1. Posts từ người mình follow — không thuộc group nào
           {
             groupId: null,
             user: {
               followers: { some: { followerId: user.id } },
             },
           },
-          // 2. Posts từ người mình follow — trong group PUBLIC
           {
             user: {
               followers: { some: { followerId: user.id } },
             },
             group: { isPublic: true },
           },
-          // 3. Posts từ người mình follow — trong group PRIVATE mà mình có access
           ...(accessibleGroupIds.length > 0
-            ? [{
-                user: {
-                  followers: { some: { followerId: user.id } },
+            ? [
+                {
+                  user: {
+                    followers: { some: { followerId: user.id } },
+                  },
+                  groupId: { in: accessibleGroupIds },
+                  group: { isPublic: false },
                 },
-                groupId: { in: accessibleGroupIds },
-                group: { isPublic: false },
-              }]
-            : []),
-          // 4. Posts của chính mình — không thuộc group nào
-          {
-            userId: user.id,
-            groupId: null,
-          },
-          // 5. Posts của chính mình — trong group PUBLIC
-          {
-            userId: user.id,
-            group: { isPublic: true },
-          },
-          // 6. Posts của chính mình — trong group PRIVATE mà mình có access
-          ...(accessibleGroupIds.length > 0
-            ? [{
-                userId: user.id,
-                groupId: { in: accessibleGroupIds },
-                group: { isPublic: false },
-              }]
+              ]
             : []),
         ],
       },

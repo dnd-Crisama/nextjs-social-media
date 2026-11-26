@@ -20,8 +20,8 @@ export default function Chat() {
   }
 
   return (
-    <main className="relative w-full overflow-hidden rounded-2xl bg-card shadow-sm">
-      <div className="absolute bottom-0 top-0 flex w-full">
+    <main className="relative min-h-0 w-full min-w-0 flex-1 overflow-hidden rounded-2xl bg-card shadow-sm">
+      <div className="absolute inset-0 flex min-w-0 w-full">
         <StreamChat
           client={chatClient}
           theme={

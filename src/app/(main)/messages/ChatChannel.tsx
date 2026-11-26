@@ -35,7 +35,7 @@ interface ChatChannelProps {
 
 export default function ChatChannel({ open, openSidebar }: ChatChannelProps) {
   return (
-    <div className={cn("w-full md:block", !open && "hidden")}>
+    <div className={cn("min-w-0 flex-1 md:block", !open && "hidden")}>
       <Channel
         EmojiPicker={StreamEmojiPicker}
         TypingIndicator={TypingIndicator}
@@ -65,7 +65,7 @@ interface CustomChannelHeaderProps extends ChannelHeaderProps {
 
 function CustomChannelHeader({ openSidebar, ...props }: CustomChannelHeaderProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-3">
       <div className="h-full p-2 md:hidden">
         <Button size="icon" variant="ghost" onClick={openSidebar}>
           <Menu className="size-5" />

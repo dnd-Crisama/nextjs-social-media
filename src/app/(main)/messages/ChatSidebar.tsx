@@ -58,7 +58,7 @@ export default function ChatSidebar({ open, onClose }: ChatSidebarProps) {
   return (
     <div
       className={cn(
-        "size-full flex-col border-e md:flex md:w-72",
+        "h-full w-full min-w-0 flex-col border-e md:flex md:w-72 md:flex-none",
         open ? "flex" : "hidden",
       )}
     >

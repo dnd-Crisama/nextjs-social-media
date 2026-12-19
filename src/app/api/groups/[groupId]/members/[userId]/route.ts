@@ -60,6 +60,7 @@ export async function PATCH(
       data: {
         issuerId: user.id,
         recipientId: userId,
+        groupId,
         type: "GROUP_JOIN_APPROVED",
       },
     });

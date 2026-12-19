@@ -36,23 +36,23 @@ export function BanUserDialog({
         <DialogHeader>
           <DialogTitle>Ban @{selected?.username}?</DialogTitle>
           <DialogDescription>
-            User sẽ bị đăng xuất ngay lập tức và không thể đăng nhập lại.
+            The user will be logged out immediately and will not be able to sign in again.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
             <p className="text-sm font-medium">
-              Lý do ban <span className="text-destructive">*</span>
+              Ban reason <span className="text-destructive">*</span>
             </p>
             <Input
-              placeholder="Ví dụ: Vi phạm nội quy cộng đồng..."
+              placeholder="For example: Community guideline violation..."
               value={banReason}
               onChange={(event) => onBanReasonChange(event.target.value)}
               onKeyDown={(event) => event.key === 'Enter' && banReason.trim() && onBan()}
             />
           </div>
           <div className="space-y-2">
-            <p className="text-sm font-medium">Hết hạn ban (tùy chọn)</p>
+            <p className="text-sm font-medium">Ban expiration (optional)</p>
             <Input
               type="date"
               value={banUntil}
@@ -62,10 +62,10 @@ export function BanUserDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Hủy
+            Cancel
           </Button>
           <Button variant="destructive" disabled={!banReason.trim() || isPending} onClick={onBan}>
-            {isPending ? 'Đang xử lý...' : 'Xác nhận ban'}
+            {isPending ? 'Processing...' : 'Confirm ban'}
           </Button>
         </DialogFooter>
       </DialogContent>

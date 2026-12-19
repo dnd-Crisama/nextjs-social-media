@@ -18,7 +18,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
     if (target.role === 'ADMIN') {
-      return NextResponse.json({ error: 'Không thể xóa admin' }, { status: 403 });
+      return NextResponse.json({ error: 'Admins cannot be deleted.' }, { status: 403 });
     }
 
     await prisma.$transaction([

@@ -15,7 +15,7 @@ export async function POST(
   const { reason, bannedUntil } = await req.json();
 
   if (!reason?.trim()) {
-    return NextResponse.json({ error: 'Lý do ban là bắt buộc' }, { status: 400 });
+    return NextResponse.json({ error: 'A ban reason is required.' }, { status: 400 });
   }
 
   const target = await prisma.user.findUnique({ where: { id: userId } });
@@ -23,7 +23,7 @@ export async function POST(
     return NextResponse.json({ error: 'User not found' }, { status: 404 });
   }
   if (target.role === 'ADMIN') {
-    return NextResponse.json({ error: 'Không thể ban admin' }, { status: 403 });
+    return NextResponse.json({ error: 'Admins cannot be banned.' }, { status: 403 });
   }
 
   await prisma.$transaction([

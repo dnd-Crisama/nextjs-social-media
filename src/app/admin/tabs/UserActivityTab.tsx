@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDistanceToNow } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import {
   MapPin, FileText, Heart, MessageCircle,
   Search, X, ChevronLeft, ChevronRight, Activity, Loader2,
@@ -38,9 +38,9 @@ const ACTIVITY_META: Record<
   { label: string; icon: React.ReactNode; badgeClass: string; statClass: string }
 > = {
   DAILY_CHECKIN: { label: "Check-in", icon: <MapPin className="h-3.5 w-3.5" />, badgeClass: "bg-orange-100 text-orange-700 border-orange-200", statClass: "text-orange-600" },
-  CREATE_POST: { label: "Đăng bài", icon: <FileText className="h-3.5 w-3.5" />, badgeClass: "bg-blue-100 text-blue-700 border-blue-200", statClass: "text-blue-600" },
-  LIKE_POST: { label: "Thích bài", icon: <Heart className="h-3.5 w-3.5" />, badgeClass: "bg-pink-100 text-pink-700 border-pink-200", statClass: "text-pink-600" },
-  COMMENT_POST: { label: "Bình luận", icon: <MessageCircle className="h-3.5 w-3.5" />, badgeClass: "bg-purple-100 text-purple-700 border-purple-200", statClass: "text-purple-600" },
+  CREATE_POST: { label: "Created a post", icon: <FileText className="h-3.5 w-3.5" />, badgeClass: "bg-blue-100 text-blue-700 border-blue-200", statClass: "text-blue-600" },
+  LIKE_POST: { label: "Liked a post", icon: <Heart className="h-3.5 w-3.5" />, badgeClass: "bg-pink-100 text-pink-700 border-pink-200", statClass: "text-pink-600" },
+  COMMENT_POST: { label: "Commented on a post", icon: <MessageCircle className="h-3.5 w-3.5" />, badgeClass: "bg-purple-100 text-purple-700 border-purple-200", statClass: "text-purple-600" },
 };
 
 const STAT_ICONS: Record<ActivityType, React.ReactNode> = {
@@ -167,9 +167,9 @@ export default function UserActivityTab() {
       <div className="flex items-center gap-2">
         <Activity className="h-5 w-5 text-muted-foreground" />
         <div>
-          <h2 className="text-lg font-semibold leading-none">Nhật ký hoạt động người dùng</h2>
+          <h2 className="text-lg font-semibold leading-none">User Activity Log</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Theo dõi lịch sử check-in · đăng bài · thích · bình luận
+            Track check-ins, posts, likes, and comments.
           </p>
         </div>
       </div>
@@ -196,7 +196,7 @@ export default function UserActivityTab() {
                 <CardContent className="p-4 flex items-center gap-3">
                   {STAT_ICONS[type]}
                   <div>
-                    <p className="text-xs text-muted-foreground leading-none">{meta.label} hôm nay</p>
+                    <p className="text-xs text-muted-foreground leading-none">{meta.label} today</p>
                     <p className={`text-2xl font-bold mt-1 ${meta.statClass}`}>
                       {count.toLocaleString()}
                     </p>
@@ -212,45 +212,45 @@ export default function UserActivityTab() {
         <CardContent className="p-4 flex flex-wrap gap-3 items-end">
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-muted-foreground">
-              Tìm người dùng <span className="font-normal opacity-70">(Username, Tên, Email)</span>
+              Find a user <span className="font-normal opacity-70">(username, name, or email)</span>
             </label>
             <div className="flex gap-2">
               <Input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && applyFilter()}
-                placeholder="Nhập tên hoặc username..."
+                placeholder="Enter a name or username..."
                 className="w-64 h-9"
               />
               <Button size="sm" onClick={applyFilter} className="h-9 gap-1.5">
-                <Search className="h-3.5 w-3.5" /> Tìm
+                <Search className="h-3.5 w-3.5" /> Search
               </Button>
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Loại hoạt động</label>
+            <label className="text-xs font-medium text-muted-foreground">Activity type</label>
             <Select value={selectedType} onValueChange={(v) => { setSelectedType(v as ActivityType | "ALL"); setPage(1); }}>
               <SelectTrigger className="h-9 w-48"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">Tất cả hoạt động</SelectItem>
+                <SelectItem value="ALL">All activities</SelectItem>
                 <SelectItem value="DAILY_CHECKIN">Check-in</SelectItem>
-                <SelectItem value="CREATE_POST">Đăng bài</SelectItem>
-                <SelectItem value="LIKE_POST">Thích bài</SelectItem>
-                <SelectItem value="COMMENT_POST">Bình luận</SelectItem>
+                <SelectItem value="CREATE_POST">Created a post</SelectItem>
+                <SelectItem value="LIKE_POST">Liked a post</SelectItem>
+                <SelectItem value="COMMENT_POST">Commented on a post</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {isFiltered && (
             <Button variant="ghost" size="sm" onClick={resetFilter} className="h-9 gap-1.5 text-muted-foreground">
-              <X className="h-3.5 w-3.5" /> Xóa bộ lọc
+              <X className="h-3.5 w-3.5" /> Clear filters
             </Button>
           )}
 
           {appliedQuery && (
             <p className="px-2.5 py-1.5 rounded-md bg-muted text-xs font-mono">
-              Đang lọc: {appliedQuery}
+              Filtering: {appliedQuery}
             </p>
           )}
         </CardContent>
@@ -261,8 +261,8 @@ export default function UserActivityTab() {
         <CardHeader className="px-4 py-3 border-b flex-row items-center space-y-0">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {loading
-              ? <span className="flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Đang tải...</span>
-              : <>Tổng <strong className="text-foreground">{total.toLocaleString()}</strong> hoạt động{totalPages > 1 && ` — Trang ${page}/${totalPages}`}</>
+              ? <span className="flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading...</span>
+              : <><strong className="text-foreground">{total.toLocaleString("en-US")}</strong> activities{totalPages > 1 && ` — Page ${page}/${totalPages}`}</>
             }
           </CardTitle>
         </CardHeader>
@@ -271,10 +271,10 @@ export default function UserActivityTab() {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/30 hover:bg-muted/30">
-                <TableHead className="w-[260px]">Người dùng</TableHead>
-                <TableHead className="w-[150px]">Hoạt động</TableHead>
-                <TableHead>Thời gian</TableHead>
-                <TableHead className="text-right">Thao tác</TableHead>
+                <TableHead className="w-[260px]">User</TableHead>
+                <TableHead className="w-[150px]">Activity</TableHead>
+                <TableHead>Time</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -299,7 +299,7 @@ export default function UserActivityTab() {
                   ? (
                     <TableRow>
                       <TableCell colSpan={4} className="py-16 text-center text-muted-foreground">
-                        Không có hoạt động nào
+                        No activity found.
                       </TableCell>
                     </TableRow>
                   )
@@ -329,7 +329,7 @@ export default function UserActivityTab() {
                         </TableCell>
 
                         <TableCell className="text-sm text-muted-foreground">
-                          {formatDistanceToNow(new Date(act.earnedAt), { addSuffix: true, locale: vi })}
+                          {formatDistanceToNow(new Date(act.earnedAt), { addSuffix: true, locale: enUS })}
                         </TableCell>
 
                         <TableCell className="text-right">
@@ -337,7 +337,7 @@ export default function UserActivityTab() {
                             variant="ghost" size="sm" className="h-7 text-xs"
                             onClick={() => filterByUser(act.user.username)}
                           >
-                            Xem của user này
+                            View this user's activity
                           </Button>
                         </TableCell>
                       </TableRow>

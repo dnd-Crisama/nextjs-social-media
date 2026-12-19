@@ -76,7 +76,7 @@ export default function CommentModerationTab() {
         body: JSON.stringify({ commentId }),
       });
       if (res.ok) {
-        toast({ description: 'Comment đã bị xóa.' });
+        toast({ description: 'Comment deleted.' });
         fetchLogs(filter);
       } else {
         const data = await res.json();
@@ -169,7 +169,7 @@ export default function CommentModerationTab() {
                     {log.action}
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
-                    {new Date(log.createdAt).toLocaleString("vi-VN")}
+                    {new Date(log.createdAt).toLocaleString("en-US")}
                   </td>
                   <td className="px-4 py-3 text-right space-x-2">
                     {log.user.isBanned && (
@@ -189,7 +189,7 @@ export default function CommentModerationTab() {
                       disabled={deletingCommentId === log.commentId}
                       onClick={() => handleDeleteComment(log.commentId)}
                     >
-                      {deletingCommentId === log.commentId ? 'Đang xóa...' : 'Xóa'}
+                      {deletingCommentId === log.commentId ? 'Deleting...' : 'Delete'}
                     </Button>
                   </td>
                 </tr>

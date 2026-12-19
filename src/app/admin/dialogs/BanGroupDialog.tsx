@@ -31,25 +31,25 @@ export function BanGroupDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Ban nhóm {selected?.name ? `"${selected.name}"` : ''}?</DialogTitle>
+          <DialogTitle>Ban group {selected?.name ? `"${selected.name}"` : ''}?</DialogTitle>
           <DialogDescription>
-            Nhóm sẽ bị gỡ khỏi giao diện chính và chỉ admin mới có thể unban.
+            The group will be removed from the main feed. Only an admin can unban it.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
             <p className="text-sm font-medium">
-              Lý do ban <span className="text-destructive">*</span>
+              Ban reason <span className="text-destructive">*</span>
             </p>
             <Input
-              placeholder="Ví dụ: Vi phạm quy tắc cộng đồng..."
+              placeholder="For example: Community guideline violation..."
               value={banReason}
               onChange={(event) => onBanReasonChange(event.target.value)}
               onKeyDown={(event) => event.key === 'Enter' && banReason.trim() && onBan()}
             />
           </div>
           <div className="space-y-2">
-            <p className="text-sm font-medium">Hết hạn ban (tùy chọn)</p>
+            <p className="text-sm font-medium">Ban expiration (optional)</p>
             <Input
               type="date"
               value={banUntil}
@@ -59,10 +59,10 @@ export function BanGroupDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Hủy
+            Cancel
           </Button>
           <Button variant="destructive" disabled={!banReason.trim() || isPending} onClick={onBan}>
-            {isPending ? 'Đang xử lý...' : 'Xác nhận ban'}
+            {isPending ? 'Processing...' : 'Confirm ban'}
           </Button>
         </DialogFooter>
       </DialogContent>

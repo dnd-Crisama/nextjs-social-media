@@ -53,7 +53,7 @@ export async function GET() {
 
     return {
       date: dateKey,
-      label: date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }),
+      label: date.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit' }),
       newUsers,
       totalUsers: cumulativeUsers,
     };

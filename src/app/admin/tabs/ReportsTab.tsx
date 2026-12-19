@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { 
   getReports, 
   resolveReport, 
@@ -77,9 +77,9 @@ export default function ReportsTab() {
       type: "POST",
       reportId,
       contentId: postId,
-      title: "Ẩn bài viết bị báo cáo?",
-      description: "Bài viết sẽ bị gỡ khỏi giao diện người dùng và report sẽ được đánh dấu đã xử lý.",
-      confirmLabel: "Ẩn bài viết",
+      title: "Hide reported post?",
+      description: "The post will be removed from the user feed and the report will be marked as resolved.",
+      confirmLabel: "Hide post",
     });
   }
 
@@ -88,9 +88,9 @@ export default function ReportsTab() {
       type: "COMMENT",
       reportId,
       contentId: commentId,
-      title: "Ẩn bình luận bị báo cáo?",
-      description: "Bình luận sẽ không còn hiển thị trong bài viết, nhưng vẫn được giữ trong database để có thể khôi phục sau này.",
-      confirmLabel: "Ẩn bình luận",
+      title: "Hide reported comment?",
+      description: "The comment will no longer appear on the post, but will remain in the database so it can be restored later.",
+      confirmLabel: "Hide comment",
     });
   }
 
@@ -115,23 +115,23 @@ export default function ReportsTab() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold">Quản lý báo cáo</h2>
-        <Button onClick={fetchReports} variant="outline" size="sm">Làm mới</Button>
+        <h2 className="text-xl font-bold">Reports</h2>
+        <Button onClick={fetchReports} variant="outline" size="sm">Refresh</Button>
       </div>
 
       <Card>
         <CardHeader className="px-4 py-3 border-b">
-          <CardTitle className="text-sm font-medium">Danh sách báo cáo</CardTitle>
+          <CardTitle className="text-sm font-medium">Report Queue</CardTitle>
         </CardHeader>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nội dung bị báo cáo</TableHead>
-                <TableHead>Loại / Lý do</TableHead>
-                <TableHead>Người báo cáo</TableHead>
-                <TableHead>Trạng thái</TableHead>
-                <TableHead>Hành động</TableHead>
+                <TableHead>Reported Content</TableHead>
+                <TableHead>Type / Reason</TableHead>
+                <TableHead>Reporter</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -144,7 +144,7 @@ export default function ReportsTab() {
               ) : reports.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
-                    Không có báo cáo nào
+                    No reports found.
                   </TableCell>
                 </TableRow>
               ) : (
@@ -153,18 +153,18 @@ export default function ReportsTab() {
                     <TableCell className="max-w-[300px]">
                       {report.reportedPost && (
                         <div className="space-y-1">
-                          <Badge variant="outline" className="mb-1 bg-blue-50 text-blue-700">Bài viết</Badge>
+                          <Badge variant="outline" className="mb-1 bg-blue-50 text-blue-700">Post</Badge>
                           <div className="text-sm truncate">
                             {report.reportedPost.content || "Media content"}
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            bởi {report.reportedPost.user.displayName}
+                            by {report.reportedPost.user.displayName}
                           </div>
                         </div>
                       )}
                       {report.reportedComment && (
                         <div className="space-y-1">
-                          <Badge variant="outline" className="mb-1 bg-purple-50 text-purple-700">Bình luận</Badge>
+                          <Badge variant="outline" className="mb-1 bg-purple-50 text-purple-700">Comment</Badge>
                           {report.reportedComment.isHidden && (
                             <Badge variant="secondary" className="ml-1">Hidden</Badge>
                           )}
@@ -172,13 +172,13 @@ export default function ReportsTab() {
                             {report.reportedComment.content}
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            bởi {report.reportedComment.user.displayName}
+                            by {report.reportedComment.user.displayName}
                           </div>
                         </div>
                       )}
                       {(!report.reportedPost && !report.reportedComment && report.reportedUser) && (
                         <div className="space-y-1">
-                          <Badge variant="outline" className="mb-1 bg-green-50 text-green-700">Người dùng</Badge>
+                          <Badge variant="outline" className="mb-1 bg-green-50 text-green-700">User</Badge>
                           <div className="text-sm font-medium">
                             {report.reportedUser.displayName} (@{report.reportedUser.username})
                           </div>
@@ -192,7 +192,7 @@ export default function ReportsTab() {
                     <TableCell>
                       <div className="text-sm">{report.reporter.displayName}</div>
                       <div className="text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(report.createdAt), { addSuffix: true, locale: vi })}
+                        {formatDistanceToNow(new Date(report.createdAt), { addSuffix: true, locale: enUS })}
                       </div>
                     </TableCell>
                     <TableCell>
@@ -211,7 +211,7 @@ export default function ReportsTab() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => setSelectedReport(report)}
-                                title="Xem chi tiết nội dung"
+                                title="View content details"
                               >
                                 <Eye className="h-4 w-4" />
                               </Button>
@@ -221,7 +221,7 @@ export default function ReportsTab() {
                                 size="sm" 
                                 variant="destructive" 
                                 onClick={() => requestHidePost(report.id, report.reportedPost!.id)}
-                                title="Xóa bài viết"
+                                title="Delete post"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
@@ -242,7 +242,7 @@ export default function ReportsTab() {
                               variant="outline" 
                               className="text-green-600 hover:text-green-700 hover:bg-green-50"
                               onClick={() => handleResolve(report.id)}
-                              title="Đánh dấu đã giải quyết"
+                              title="Mark as resolved"
                             >
                               <CheckCircle className="h-4 w-4" />
                             </Button>
@@ -251,7 +251,7 @@ export default function ReportsTab() {
                               variant="outline" 
                               className="text-red-600 hover:text-red-700 hover:bg-red-50"
                               onClick={() => handleDismiss(report.id)}
-                              title="Bỏ qua"
+                              title="Dismiss"
                             >
                               <XCircle className="h-4 w-4" />
                             </Button>
@@ -262,7 +262,7 @@ export default function ReportsTab() {
                             size="sm"
                             variant="outline"
                             onClick={() => setSelectedReport(report)}
-                            title="Xem chi tiết nội dung"
+                            title="View content details"
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
@@ -271,7 +271,7 @@ export default function ReportsTab() {
                           <Button 
                             size="sm" 
                             variant="secondary"
-                            title="Xem nhật ký hoạt động"
+                            title="View activity log"
                             onClick={() => {
                               // Chuyển tab bằng cách cập nhật localStorage và trigger reload hoặc dispatch event.
                               // Tuy nhiên, cách tốt nhất là dispatch custom event để page.tsx thay đổi state
@@ -335,7 +335,7 @@ function ModerationConfirmDialog({
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={onCancel} disabled={loading}>
-            Hủy
+            Cancel
           </Button>
           <Button variant="destructive" onClick={onConfirm} disabled={loading}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -359,7 +359,7 @@ function ReportDetailDialog({ report, open, onHideComment, onOpenChange }: Repor
 
   const post = report.reportedPost;
   const comment = report.reportedComment;
-  const contentType = post ? "Bài viết" : comment ? "Bình luận" : "Người dùng";
+  const contentType = post ? "Post" : comment ? "Comment" : "User";
   const author = post?.user || comment?.user || report.reportedUser;
   const postLink = post?.id || comment?.post?.id ? `/posts/${post?.id || comment?.post?.id}` : null;
 
@@ -367,27 +367,27 @@ function ReportDetailDialog({ report, open, onHideComment, onOpenChange }: Repor
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Chi tiết báo cáo</DialogTitle>
+          <DialogTitle>Report Details</DialogTitle>
           <DialogDescription>
-            Xem đầy đủ nội dung {contentType.toLowerCase()} bị báo cáo.
+            Review the full content of the reported {contentType.toLowerCase()}.
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <DetailBlock label="Loại báo cáo" value={report.type} />
-          <DetailBlock label="Trạng thái" value={report.status} />
-          <DetailBlock label="Lý do" value={report.reason} />
+          <DetailBlock label="Report Type" value={report.type} />
+          <DetailBlock label="Status" value={report.status} />
+          <DetailBlock label="Reason" value={report.reason} />
           <DetailBlock
-            label="Người báo cáo"
+            label="Reporter"
             value={`${report.reporter.displayName} (@${report.reporter.username})`}
           />
           <DetailBlock
-            label="Thời gian"
-            value={formatDistanceToNow(new Date(report.createdAt), { addSuffix: true, locale: vi })}
+            label="Time"
+            value={formatDistanceToNow(new Date(report.createdAt), { addSuffix: true, locale: enUS })}
           />
           {author && (
             <DetailBlock
-              label="Tác giả nội dung"
+              label="Content Author"
               value={`${author.displayName} (@${author.username})`}
             />
           )}
@@ -396,22 +396,22 @@ function ReportDetailDialog({ report, open, onHideComment, onOpenChange }: Repor
         {post && (
           <div className="space-y-3 rounded-lg border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge variant="outline" className="bg-blue-50 text-blue-700">Bài viết</Badge>
+              <Badge variant="outline" className="bg-blue-50 text-blue-700">Post</Badge>
               {postLink && (
                 <Button asChild size="sm" variant="outline">
                   <Link href={postLink}>
                     <ExternalLink className="mr-2 h-4 w-4" />
-                    Mở bài viết
+                    Open post
                   </Link>
                 </Button>
               )}
             </div>
             <div className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-sm">
-              {post.content || "Bài viết không có nội dung chữ."}
+              {post.content || "This post has no text content."}
             </div>
             {post.group && (
               <div className="text-sm text-muted-foreground">
-                Nhóm: {post.group.name}
+                Group: {post.group.name}
               </div>
             )}
             {!!post.attachments.length && (
@@ -424,14 +424,14 @@ function ReportDetailDialog({ report, open, onHideComment, onOpenChange }: Repor
           <div className="space-y-3 rounded-lg border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="bg-purple-50 text-purple-700">Bình luận</Badge>
+                <Badge variant="outline" className="bg-purple-50 text-purple-700">Comment</Badge>
                 {comment.isHidden && <Badge variant="secondary">Hidden</Badge>}
               </div>
               {postLink && (
                 <Button asChild size="sm" variant="outline">
                   <Link href={postLink}>
                     <ExternalLink className="mr-2 h-4 w-4" />
-                    Mở bài viết gốc
+                    Open original post
                   </Link>
                 </Button>
               )}
@@ -441,12 +441,12 @@ function ReportDetailDialog({ report, open, onHideComment, onOpenChange }: Repor
             </div>
             {comment.post && (
               <div className="space-y-1 rounded-md border p-3 text-sm">
-                <div className="font-medium">Bài viết gốc</div>
+                <div className="font-medium">Original post</div>
                 <div className="line-clamp-3 whitespace-pre-wrap break-words text-muted-foreground">
-                  {comment.post.content || "Bài viết không có nội dung chữ."}
+                  {comment.post.content || "This post has no text content."}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  bởi {comment.post.user.displayName} (@{comment.post.user.username})
+                  by {comment.post.user.displayName} (@{comment.post.user.username})
                 </div>
               </div>
             )}

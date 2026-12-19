@@ -17,7 +17,7 @@ export async function POST(
   const { reason, bannedUntil } = await req.json();
 
   if (!reason?.trim()) {
-    return NextResponse.json({ error: 'Lý do ban là bắt buộc' }, { status: 400 });
+    return NextResponse.json({ error: 'A ban reason is required.' }, { status: 400 });
   }
 
   const target = await prisma.group.findUnique({ where: { id: groupId } });

@@ -54,6 +54,7 @@ export async function POST(
         data: {
           issuerId: user.id,
           recipientId: group.userId,
+          groupId,
           type: "GROUP_JOIN_REQUEST",
         },
       }),

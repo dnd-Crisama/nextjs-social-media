@@ -18,7 +18,7 @@ import { useToast } from '@/components/ui/use-toast';
 import UserAvatar from '@/components/UserAvatar';
 import { BanUserDialog } from '../dialogs/BanUserDialog';
 import { format } from 'date-fns';
-import { vi } from 'date-fns/locale';
+import { enUS } from 'date-fns/locale';
 
 interface AdminUser {
   id: string;
@@ -71,11 +71,11 @@ function StatusBadge({ user }: { user: AdminUser }) {
         </span>
         {user.bannedUntil && (
           <p className="text-muted-foreground text-xs">
-            đến {format(new Date(user.bannedUntil), 'dd/MM/yyyy', { locale: vi })}
+            Until {format(new Date(user.bannedUntil), 'MMM d, yyyy', { locale: enUS })}
           </p>
         )}
         {user.banReason && (
-          <p className="text-muted-foreground text-xs">Lý do: {user.banReason}</p>
+          <p className="text-muted-foreground text-xs">Reason: {user.banReason}</p>
         )}
       </div>
     );
@@ -99,7 +99,7 @@ async function getErrorMessage(res: Response): Promise<string> {
       // ignore invalid JSON
     }
   }
-  return body?.trim() ? body : res.statusText || 'Có lỗi xảy ra.';
+  return body?.trim() ? body : res.statusText || 'Something went wrong.';
 }
 
 export default function UsersManagementTab() {
@@ -131,7 +131,7 @@ export default function UsersManagementTab() {
     )
       .then((r) => r.json())
       .then(setData)
-      .catch(() => toast({ variant: 'destructive', description: 'Không thể tải danh sách users.' }))
+      .catch(() => toast({ variant: 'destructive', description: 'Could not load users.' }))
       .finally(() => setLoading(false));
   };
 
@@ -163,7 +163,7 @@ export default function UsersManagementTab() {
           }),
         });
         if (res.ok) {
-          toast({ description: `Đã ban @${selected.username}` });
+          toast({ description: `Banned @${selected.username}.` });
           setBanDialogOpen(false);
           setBanReason('');
           setBanUntil('');
@@ -174,7 +174,7 @@ export default function UsersManagementTab() {
           toast({ variant: 'destructive', description: errorMessage });
         }
       } catch {
-        toast({ variant: 'destructive', description: 'Không thể kết nối đến server.' });
+        toast({ variant: 'destructive', description: 'Could not connect to the server.' });
       }
     });
   };
@@ -187,14 +187,14 @@ export default function UsersManagementTab() {
           credentials: 'include',
         });
         if (res.ok) {
-          toast({ description: `Đã unban @${user.username}` });
+          toast({ description: `Unbanned @${user.username}.` });
           fetchUsers(search, page, statusFilter, sortOption);
         } else {
           const errorMessage = await getErrorMessage(res);
           toast({ variant: 'destructive', description: errorMessage });
         }
       } catch {
-        toast({ variant: 'destructive', description: 'Không thể kết nối đến server.' });
+        toast({ variant: 'destructive', description: 'Could not connect to the server.' });
       }
     });
   };
@@ -208,7 +208,7 @@ export default function UsersManagementTab() {
           credentials: 'include',
         });
         if (res.ok) {
-          toast({ description: `Đã xóa @${selected.username}` });
+          toast({ description: `Deleted @${selected.username}.` });
           setDeleteDialogOpen(false);
           setSelected(null);
           fetchUsers(search, page, statusFilter, sortOption);
@@ -217,7 +217,7 @@ export default function UsersManagementTab() {
           toast({ variant: 'destructive', description: errorMessage });
         }
       } catch {
-        toast({ variant: 'destructive', description: 'Không thể kết nối đến server.' });
+        toast({ variant: 'destructive', description: 'Could not connect to the server.' });
       }
     });
   };
@@ -234,7 +234,7 @@ export default function UsersManagementTab() {
       const data = await res.json();
       setViolationLogs(data.logs ?? []);
     } catch {
-      toast({ variant: 'destructive', description: 'Không thể tải chi tiết vi phạm.' });
+      toast({ variant: 'destructive', description: 'Could not load violation details.' });
       setViolationLogs([]);
     } finally {
       setLoadingViolations(false);
@@ -257,7 +257,7 @@ export default function UsersManagementTab() {
         body: JSON.stringify({ commentId }),
       });
       if (res.ok) {
-        toast({ description: 'Comment đã bị xóa.' });
+        toast({ description: 'Comment deleted.' });
         if (selected) {
           fetchViolationDetails(selected.id);
         }
@@ -267,7 +267,7 @@ export default function UsersManagementTab() {
         toast({ variant: 'destructive', description: errorMessage });
       }
     } catch {
-      toast({ variant: 'destructive', description: 'Không thể kết nối đến server.' });
+      toast({ variant: 'destructive', description: 'Could not connect to the server.' });
     } finally {
       setDeletingCommentId(null);
     }
@@ -282,15 +282,15 @@ export default function UsersManagementTab() {
           <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
             className="pl-9"
-            placeholder="Tìm theo username, tên hoặc email..."
+            placeholder="Search by username, name, or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-muted-foreground">Trạng thái</span>
+          <span className="text-sm font-medium text-muted-foreground">Status</span>
           {[
-            { value: 'ALL', label: 'Tất cả' },
+            { value: 'ALL', label: 'All' },
             { value: 'ACTIVE', label: 'Active' },
             { value: 'BANNED', label: 'Banned' },
             { value: 'ADMIN', label: 'Admin' },
@@ -312,10 +312,10 @@ export default function UsersManagementTab() {
               {option.label}
             </Button>
           ))}
-          <span className="text-sm font-medium text-muted-foreground">Sắp xếp</span>
+          <span className="text-sm font-medium text-muted-foreground">Sort</span>
           {[
-            { value: 'CREATED_DESC', label: 'Mới nhất' },
-            { value: 'VIOLATION_DESC', label: 'Nhiều vi phạm' },
+            { value: 'CREATED_DESC', label: 'Newest' },
+            { value: 'VIOLATION_DESC', label: 'Most violations' },
           ].map((option) => (
             <Button
               key={option.value}
@@ -337,14 +337,14 @@ export default function UsersManagementTab() {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 border-b">
             <tr>
-              <th className="px-4 py-3 text-left font-medium">Người dùng</th>
+              <th className="px-4 py-3 text-left font-medium">User</th>
               <th className="px-4 py-3 text-left font-medium">Email</th>
               <th className="px-4 py-3 text-center font-medium">Posts</th>
               <th className="px-4 py-3 text-center font-medium">Followers</th>
-              <th className="px-4 py-3 text-center font-medium">Vi phạm</th>
-              <th className="px-4 py-3 text-left font-medium">Ngày tạo</th>
-              <th className="px-4 py-3 text-left font-medium">Trạng thái</th>
-              <th className="px-4 py-3 text-right font-medium">Hành động</th>
+              <th className="px-4 py-3 text-center font-medium">Violations</th>
+              <th className="px-4 py-3 text-left font-medium">Created</th>
+              <th className="px-4 py-3 text-left font-medium">Status</th>
+              <th className="px-4 py-3 text-right font-medium">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -362,7 +362,7 @@ export default function UsersManagementTab() {
                 ? (
                   <tr>
                     <td colSpan={8} className="text-muted-foreground py-12 text-center">
-                      Không tìm thấy user nào.
+                      No users found.
                     </td>
                   </tr>
                 )
@@ -387,7 +387,7 @@ export default function UsersManagementTab() {
                       }
                     </td>
                     <td className="text-muted-foreground px-4 py-3 text-xs">
-                      {format(new Date(u.createdAt), 'dd/MM/yyyy', { locale: vi })}
+                      {format(new Date(u.createdAt), 'MMM d, yyyy', { locale: enUS })}
                     </td>
                     <td className="px-4 py-3"><StatusBadge user={u} /></td>
                     <td className="px-4 py-3">
@@ -397,7 +397,7 @@ export default function UsersManagementTab() {
                           variant="outline"
                           onClick={() => handleOpenViolations(u)}
                         >
-                          <AlertTriangle className="mr-1 size-3.5" /> Vi phạm
+                          <AlertTriangle className="mr-1 size-3.5" /> Violations
                         </Button>
                         {u.role !== 'ADMIN' && (
                           u.isBanned ? (
@@ -427,7 +427,7 @@ export default function UsersManagementTab() {
       {data && data.totalPages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-muted-foreground text-sm">
-            {data.total.toLocaleString()} users · Trang {data.page}/{data.totalPages}
+            {data.total.toLocaleString("en-US")} users · Page {data.page}/{data.totalPages}
           </p>
           <div className="flex gap-2">
             <Button size="sm" variant="outline" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>
@@ -461,21 +461,21 @@ export default function UsersManagementTab() {
       <Dialog open={violationDialogOpen} onOpenChange={(open) => { setViolationDialogOpen(open); if (!open) setViolationLogs([]); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Chi tiết vi phạm @{selected?.username}</DialogTitle>
+            <DialogTitle>Violation Details: @{selected?.username}</DialogTitle>
             <DialogDescription>
               {selected?.totalViolations != null
-                ? `Tổng số lần vi phạm từ đầu: ${selected.totalViolations}`
-                : 'Xem nhật ký vi phạm và xóa bình luận nếu cần.'}
+                ? `Lifetime violations: ${selected.totalViolations}`
+                : 'Review violation logs and delete comments if needed.'}
             </DialogDescription>
           </DialogHeader>
 
           {loadingViolations ? (
-            <p className="text-muted-foreground py-8 text-center">Đang tải chi tiết...</p>
+            <p className="text-muted-foreground py-8 text-center">Loading details...</p>
           ) : violationLogs.length === 0 ? (
             <p className="text-muted-foreground py-8 text-center">
               {selected?.totalViolations
-                ? `Tổng vi phạm hiện tại: ${selected.totalViolations}. Không có log vi phạm chi tiết trong dữ liệu.`
-                : 'Chưa có vi phạm nào được ghi nhận.'}
+                ? `Current total: ${selected.totalViolations}. No detailed violation logs are available.`
+                : 'No violations have been recorded.'}
             </p>
           ) : (
             <div className="overflow-x-auto rounded-lg border">
@@ -487,7 +487,7 @@ export default function UsersManagementTab() {
                     <th className="px-4 py-3 text-center font-medium">Flag</th>
                     <th className="px-4 py-3 text-center font-medium">Action</th>
                     <th className="px-4 py-3 text-center font-medium">Date</th>
-                    <th className="px-4 py-3 text-right font-medium">Hành động</th>
+                    <th className="px-4 py-3 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -500,7 +500,7 @@ export default function UsersManagementTab() {
                       <td className="px-4 py-3 text-center uppercase font-semibold text-sm">{log.aiFlag}</td>
                       <td className="px-4 py-3 text-center text-xs text-muted-foreground uppercase">{log.action}</td>
                       <td className="px-4 py-3 text-center text-xs text-muted-foreground whitespace-nowrap">
-                        {new Date(log.createdAt).toLocaleString('vi-VN')}
+                        {new Date(log.createdAt).toLocaleString('en-US')}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <Button
@@ -509,7 +509,7 @@ export default function UsersManagementTab() {
                           disabled={deletingCommentId === log.commentId}
                           onClick={() => handleDeleteViolationComment(log.commentId)}
                         >
-                          {deletingCommentId === log.commentId ? 'Đang xóa...' : 'Xóa comment'}
+                          {deletingCommentId === log.commentId ? 'Deleting...' : 'Delete comment'}
                         </Button>
                       </td>
                     </tr>
@@ -520,7 +520,7 @@ export default function UsersManagementTab() {
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setViolationDialogOpen(false)}>Đóng</Button>
+            <Button variant="outline" onClick={() => setViolationDialogOpen(false)}>Close</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -531,16 +531,16 @@ export default function UsersManagementTab() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <AlertTriangle className="text-destructive size-5" />
-              Xóa @{selected?.username}?
+              Delete @{selected?.username}?
             </DialogTitle>
             <DialogDescription>
-              Hành động này <strong>không thể hoàn tác</strong>. Toàn bộ bài viết, comment và dữ liệu của user sẽ bị xóa vĩnh viễn.
+              This action <strong>cannot be undone</strong>. All of this user's posts, comments, and data will be permanently deleted.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>Hủy</Button>
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>Cancel</Button>
             <Button variant="destructive" disabled={isPending} onClick={handleDelete}>
-              {isPending ? 'Đang xóa...' : 'Xóa vĩnh viễn'}
+              {isPending ? 'Deleting...' : 'Delete permanently'}
             </Button>
           </DialogFooter>
         </DialogContent>

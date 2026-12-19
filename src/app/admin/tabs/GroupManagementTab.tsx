@@ -38,7 +38,7 @@ export default function GroupManagementTab() {
         });
 
         if (!res.ok) {
-          throw new Error("Không thể tải nhóm.");
+          throw new Error("Could not load groups.");
         }
 
         return res.json() as Promise<GroupsPage>;
@@ -50,7 +50,7 @@ export default function GroupManagementTab() {
     if (isError) {
       toast({
         variant: "destructive",
-        description: error?.message || "Lỗi tải nhóm.",
+        description: error?.message || "Failed to load groups.",
       });
     }
   }, [error, isError, toast]);
@@ -81,7 +81,7 @@ export default function GroupManagementTab() {
           });
 
           if (res.ok) {
-            toast({ description: `Đã ban nhóm ${selectedGroup.name}` });
+            toast({ description: `Banned group ${selectedGroup.name}.` });
             setBanDialogOpen(false);
             setSelectedGroup(null);
             setBanReason("");
@@ -89,10 +89,10 @@ export default function GroupManagementTab() {
             refetch();
           } else {
             const payload = await res.json();
-            toast({ variant: "destructive", description: payload?.error || "Lỗi khi ban nhóm." });
+            toast({ variant: "destructive", description: payload?.error || "Failed to ban group." });
           }
         } catch {
-          toast({ variant: "destructive", description: "Không thể kết nối đến server." });
+          toast({ variant: "destructive", description: "Could not connect to the server." });
         }
       })();
     });
@@ -108,14 +108,14 @@ export default function GroupManagementTab() {
           });
 
           if (res.ok) {
-            toast({ description: `Đã unban nhóm ${group.name}` });
+            toast({ description: `Unbanned group ${group.name}.` });
             refetch();
           } else {
             const payload = await res.json();
-            toast({ variant: "destructive", description: payload?.error || "Lỗi khi unban nhóm." });
+            toast({ variant: "destructive", description: payload?.error || "Failed to unban group." });
           }
         } catch {
-          toast({ variant: "destructive", description: "Không thể kết nối đến server." });
+          toast({ variant: "destructive", description: "Could not connect to the server." });
         }
       })();
     });
@@ -126,7 +126,7 @@ export default function GroupManagementTab() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex-1 min-w-0">
           <Input
-            placeholder="Tìm nhóm theo tên hoặc mô tả..."
+            placeholder="Search groups by name or description..."
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="w-full"
@@ -142,13 +142,13 @@ export default function GroupManagementTab() {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 border-b">
             <tr>
-              <th className="px-4 py-3 text-left font-medium">Tên nhóm</th>
-              <th className="px-4 py-3 text-left font-medium">Mô tả</th>
-              <th className="px-4 py-3 text-center font-medium">Thành viên</th>
-              <th className="px-4 py-3 text-center font-medium">Bài viết</th>
-              <th className="px-4 py-3 text-center font-medium">Trạng thái</th>
-              <th className="px-4 py-3 text-center font-medium">Ngày tạo</th>
-              <th className="px-4 py-3 text-center font-medium">Hành động</th>
+              <th className="px-4 py-3 text-left font-medium">Group</th>
+              <th className="px-4 py-3 text-left font-medium">Description</th>
+              <th className="px-4 py-3 text-center font-medium">Members</th>
+              <th className="px-4 py-3 text-center font-medium">Posts</th>
+              <th className="px-4 py-3 text-center font-medium">Status</th>
+              <th className="px-4 py-3 text-center font-medium">Created</th>
+              <th className="px-4 py-3 text-center font-medium">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -165,7 +165,7 @@ export default function GroupManagementTab() {
             ) : groups.length === 0 ? (
               <tr>
                 <td colSpan={7} className="text-muted-foreground py-12 text-center">
-                  Không tìm thấy nhóm nào.
+                  No groups found.
                 </td>
               </tr>
             ) : (
@@ -177,12 +177,12 @@ export default function GroupManagementTab() {
                   <td className="px-4 py-3 text-center">{group._count.posts}</td>
                   <td className="px-4 py-3 text-center">
                     {group.isBanned ? (
-                      <div className="text-destructive">Banned{group.bannedUntil ? ` đến ${new Date(group.bannedUntil).toLocaleDateString()}` : ''}</div>
+                      <div className="text-destructive">Banned{group.bannedUntil ? ` until ${new Date(group.bannedUntil).toLocaleDateString("en-US")}` : ''}</div>
                     ) : (
                       <div>{group.isPublic ? "Public" : "Private"}</div>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center text-muted-foreground text-xs">{new Date(group.createdAt).toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-center text-muted-foreground text-xs">{new Date(group.createdAt).toLocaleDateString("en-US")}</td>
                   <td className="px-4 py-3 text-center">
                     {group.isBanned ? (
                       <Button size="sm" variant="outline" onClick={() => handleUnban(group)}>

@@ -157,6 +157,7 @@ export async function requestJoinGroup(groupId: string) {
       data: {
         issuerId: user.id,
         recipientId: group.userId,
+        groupId,
         type: "GROUP_JOIN_REQUEST",
       },
     }),
@@ -208,6 +209,7 @@ export async function approveGroupMember(groupId: string, userId: string) {
     data: {
       issuerId: user.id,
       recipientId: userId,
+      groupId,
       type: "GROUP_JOIN_APPROVED",
     },
   });
@@ -245,6 +247,7 @@ export async function rejectGroupMember(groupId: string, userId: string) {
     data: {
       issuerId: user.id,
       recipientId: userId,
+      groupId,
       type: "GROUP_JOIN_REJECTED",
     },
   });

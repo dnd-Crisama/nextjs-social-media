@@ -9,6 +9,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import UserAvatar from "@/components/UserAvatar";
 import useDebounce from "@/hooks/useDebounce";
+import kyInstance from "@/lib/ky";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Check, Loader2, SearchIcon, X } from "lucide-react";
 import { useState } from "react";
@@ -35,24 +36,13 @@ export default function NewChatDialog({
   const [selectedUsers, setSelectedUsers] = useState<UserResponse[]>([]);
 
   const { data, isFetching, isError, isSuccess } = useQuery({
-    queryKey: ["stream-users", searchInputDebounced],
-    queryFn: async () =>
-      client.queryUsers(
-        {
-          id: { $ne: loggedInUser.id },
-          role: { $ne: "admin" },
-          ...(searchInputDebounced
-            ? {
-                $or: [
-                  { name: { $autocomplete: searchInputDebounced } },
-                  { username: { $autocomplete: searchInputDebounced } },
-                ],
-              }
-            : {}),
-        } as any,
-        { name: 1, username: 1 },
-        { limit: 15 },
-      ),
+    queryKey: ["new-chat-users", searchInputDebounced],
+    queryFn: () =>
+      kyInstance
+        .get("/api/messages/users", {
+          searchParams: { q: searchInputDebounced },
+        })
+        .json<{ users: UserResponse[] }>(),
   });
 
   const mutation = useMutation({
@@ -65,6 +55,7 @@ export default function NewChatDialog({
               ", " +
               selectedUsers.map((u) => u.name).join(", ")
             : undefined,
+        is_group_chat: selectedUsers.length > 1,
       }as any);
       await channel.create();
       return channel;

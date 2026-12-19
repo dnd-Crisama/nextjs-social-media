@@ -199,11 +199,14 @@ model Notification {
   issuer      User             @relation("Issuer", fields: [issuerId], references: [id], onDelete: Cascade)
   postId      String?
   post        Post?            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  groupId     String?
+  group       Group?           @relation(fields: [groupId], references: [id], onDelete: SetNull)
   type        NotificationType
   read        Boolean          @default(false)
 
   createdAt DateTime @default(now())
 
+  @@index([groupId])
   @@map("notifications")
 }
 
@@ -220,6 +223,7 @@ model Group {
   banReason     String?
   bannedUntil   DateTime?
   members       GroupMember[]
+  notifications Notification[]
   posts         Post[]
 
   createdAt DateTime @default(now())

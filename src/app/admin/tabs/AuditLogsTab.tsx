@@ -68,7 +68,7 @@ export default function AuditLogsTab() {
       });
 
       if (!res.ok) {
-        throw new Error('Không thể tải audit logs.');
+        throw new Error('Could not load audit logs.');
       }
 
       return res.json() as Promise<AuditLogsPage>;
@@ -107,7 +107,7 @@ export default function AuditLogsTab() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-xl font-bold">Nhật ký hoạt động quản trị</h2>
+        <h2 className="text-xl font-bold">Admin Audit Log</h2>
         <div className="flex gap-2">
           {(actionFilter || targetTypeFilter) && (
             <Button
@@ -115,7 +115,7 @@ export default function AuditLogsTab() {
               variant="outline"
               onClick={handleFilterReset}
             >
-              Xóa bộ lọc
+              Clear filters
             </Button>
           )}
         </div>
@@ -123,7 +123,7 @@ export default function AuditLogsTab() {
 
       <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Lọc theo hành động</label>
+          <label className="text-sm font-medium">Filter by action</label>
           <select
             value={actionFilter}
             onChange={(e) => {
@@ -132,7 +132,7 @@ export default function AuditLogsTab() {
             }}
             className="w-full px-3 py-2 border rounded-md bg-background text-sm"
           >
-            <option value="">Tất cả hành động</option>
+            <option value="">All actions</option>
             {ACTIONS.map((action) => (
               <option key={action} value={action}>
                 {action}
@@ -142,7 +142,7 @@ export default function AuditLogsTab() {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">Lọc theo loại đối tượng</label>
+          <label className="text-sm font-medium">Filter by target type</label>
           <select
             value={targetTypeFilter}
             onChange={(e) => {
@@ -151,7 +151,7 @@ export default function AuditLogsTab() {
             }}
             className="w-full px-3 py-2 border rounded-md bg-background text-sm"
           >
-            <option value="">Tất cả loại</option>
+            <option value="">All types</option>
             {TARGET_TYPES.map((type) => (
               <option key={type} value={type}>
                 {type}
@@ -167,10 +167,10 @@ export default function AuditLogsTab() {
             <thead>
               <tr className="bg-muted">
                 <th className="px-4 py-3 text-left font-semibold">Admin</th>
-                <th className="px-4 py-3 text-left font-semibold">Hành động</th>
-                <th className="px-4 py-3 text-left font-semibold">Đối tượng</th>
-                <th className="px-4 py-3 text-left font-semibold">Chi tiết</th>
-                <th className="px-4 py-3 text-left font-semibold">Thời gian</th>
+                <th className="px-4 py-3 text-left font-semibold">Action</th>
+                <th className="px-4 py-3 text-left font-semibold">Target</th>
+                <th className="px-4 py-3 text-left font-semibold">Details</th>
+                <th className="px-4 py-3 text-left font-semibold">Time</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -203,14 +203,14 @@ export default function AuditLogsTab() {
                       {log.detail || '—'}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
-                      {new Date(log.createdAt).toLocaleString('vi-VN')}
+                      {new Date(log.createdAt).toLocaleString('en-US')}
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
-                    Không có nhật ký nào.
+                    No audit logs found.
                   </td>
                 </tr>
               )}
@@ -221,7 +221,7 @@ export default function AuditLogsTab() {
 
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Hiển thị {logs.length} mục
+          Showing {logs.length} entries
         </div>
         <div className="flex gap-2">
           <Button
@@ -230,7 +230,7 @@ export default function AuditLogsTab() {
             disabled={!cursor || isLoading}
             onClick={() => setCursor(null)}
           >
-            Đầu tiên
+            First
           </Button>
           <Button
             size="sm"
@@ -238,7 +238,7 @@ export default function AuditLogsTab() {
             disabled={!data?.nextCursor || isLoading}
             onClick={() => setCursor(data?.nextCursor ?? null)}
           >
-            Tiếp theo
+            Next
           </Button>
         </div>
       </div>

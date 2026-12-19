@@ -47,13 +47,13 @@ export default function Notification({ notification }: NotificationProps) {
     GROUP_JOIN_REQUEST: {
       message: "requested to join your group",
       icon: <UserPlus className="size-3.5 text-primary-foreground" />,
-      href: `/groups/${(notification as any).groupId}`,
+      href: notification.groupId ? `/groups/${notification.groupId}` : "/groups",
       badgeColor: "bg-blue-500",
     },
     GROUP_JOIN_APPROVED: {
       message: "approved your group join request",
       icon: <CheckCircle className="size-3.5 text-primary-foreground" />,
-      href: `/groups/${(notification as any).groupId}`,
+      href: notification.groupId ? `/groups/${notification.groupId}` : "/groups",
       badgeColor: "bg-emerald-500",
     },
     GROUP_JOIN_REJECTED: {

@@ -63,13 +63,13 @@ export default function AdminPage() {
     <div className="grid gap-6 grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)]">
       <TabsList className="flex h-fit w-full flex-col gap-2 rounded-lg bg-card p-2 text-left lg:sticky lg:top-[5.25rem] lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto">
         <TabsTrigger className="w-full justify-start" value="dashboard">Dashboard</TabsTrigger>
-        <TabsTrigger className="w-full justify-start" value="reports">Quản lý báo cáo</TabsTrigger>
-        <TabsTrigger className="w-full justify-start" value="users">Quản lý người dùng</TabsTrigger>
-        <TabsTrigger className="w-full justify-start" value="groups">Quản lý nhóm</TabsTrigger>
+        <TabsTrigger className="w-full justify-start" value="reports">Reports</TabsTrigger>
+        <TabsTrigger className="w-full justify-start" value="users">Users</TabsTrigger>
+        <TabsTrigger className="w-full justify-start" value="groups">Groups</TabsTrigger>
         <TabsTrigger className="w-full justify-start" value="frames">Frame Management</TabsTrigger>
         <TabsTrigger className="w-full justify-start" value="moderation">Comment Moderation</TabsTrigger>
-        <TabsTrigger className="w-full justify-start" value="users-activity">Nhật ký hoạt động</TabsTrigger>
-        <TabsTrigger className="w-full justify-start" value="audit-logs">Nhật ký quản trị</TabsTrigger>
+        <TabsTrigger className="w-full justify-start" value="users-activity">User Activity</TabsTrigger>
+        <TabsTrigger className="w-full justify-start" value="audit-logs">Audit Logs</TabsTrigger>
       </TabsList>
 
       <div className="space-y-6 w-full">

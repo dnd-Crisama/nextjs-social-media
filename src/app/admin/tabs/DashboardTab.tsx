@@ -42,7 +42,7 @@ function StatCard({
         <div className="min-w-0">
           <p className="text-sm font-medium text-muted-foreground">{label}</p>
           <p className="mt-2 text-3xl font-semibold tracking-tight">
-            {value.toLocaleString("vi-VN")}
+            {value.toLocaleString("en-US")}
           </p>
         </div>
         <span className={`flex size-9 items-center justify-center rounded-lg ${accent}`}>
@@ -103,13 +103,13 @@ function UserGrowthChart({ data }: { data: UserGrowthPoint[] }) {
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <CardTitle>Tăng trưởng người dùng</CardTitle>
+          <CardTitle>User Growth</CardTitle>
           <CardDescription>
-            14 ngày gần nhất: user mới mỗi ngày và tổng user tích lũy.
+            New users per day and cumulative total over the last 14 days.
           </CardDescription>
         </div>
         <Badge variant={delta > 0 ? "default" : "secondary"}>
-          {delta > 0 ? `+${delta} hôm nay` : "Chưa tăng hôm nay"}
+          {delta > 0 ? `+${delta} today` : "No growth today"}
         </Badge>
       </CardHeader>
       <CardContent>
@@ -118,7 +118,7 @@ function UserGrowthChart({ data }: { data: UserGrowthPoint[] }) {
             viewBox={`0 0 ${chartWidth} ${chartHeight}`}
             className="h-72 w-full min-w-[640px]"
             role="img"
-            aria-label="Biểu đồ tăng trưởng người dùng 14 ngày gần nhất"
+            aria-label="User growth chart for the last 14 days"
           >
             {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
               const y = paddingTop + plotHeight * ratio;
@@ -150,7 +150,7 @@ function UserGrowthChart({ data }: { data: UserGrowthPoint[] }) {
                     rx={4}
                     className="fill-blue-500/25"
                   >
-                    <title>{`${point.label}: +${point.newUsers} user mới`}</title>
+                    <title>{`${point.label}: +${point.newUsers} new users`}</title>
                   </rect>
                   <text
                     x={x}
@@ -189,7 +189,7 @@ function UserGrowthChart({ data }: { data: UserGrowthPoint[] }) {
                   className="fill-background stroke-primary"
                   strokeWidth="2"
                 >
-                  <title>{`${point.label}: tổng ${point.totalUsers} user`}</title>
+                  <title>{`${point.label}: ${point.totalUsers} total users`}</title>
                 </circle>
               );
             })}
@@ -198,21 +198,21 @@ function UserGrowthChart({ data }: { data: UserGrowthPoint[] }) {
 
         <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
           <div className="rounded-lg bg-muted p-3">
-            <div className="text-muted-foreground">User mới 14 ngày</div>
+            <div className="text-muted-foreground">New users (14 days)</div>
             <div className="mt-1 text-xl font-semibold">
-              {data.reduce((sum, point) => sum + point.newUsers, 0).toLocaleString("vi-VN")}
+              {data.reduce((sum, point) => sum + point.newUsers, 0).toLocaleString("en-US")}
             </div>
           </div>
           <div className="rounded-lg bg-muted p-3">
-            <div className="text-muted-foreground">Cao nhất/ngày</div>
+            <div className="text-muted-foreground">Daily peak</div>
             <div className="mt-1 text-xl font-semibold">
-              {maxNewUsers.toLocaleString("vi-VN")}
+              {maxNewUsers.toLocaleString("en-US")}
             </div>
           </div>
           <div className="rounded-lg bg-muted p-3">
-            <div className="text-muted-foreground">Tổng hiện tại</div>
+            <div className="text-muted-foreground">Current total</div>
             <div className="mt-1 text-xl font-semibold">
-              {(latest?.totalUsers ?? 0).toLocaleString("vi-VN")}
+              {(latest?.totalUsers ?? 0).toLocaleString("en-US")}
             </div>
           </div>
         </div>
@@ -255,10 +255,10 @@ export default function DashboardTab() {
     return (
       <Card>
         <CardContent className="flex h-40 flex-col items-center justify-center gap-3 text-muted-foreground">
-          <p>Không thể tải dữ liệu dashboard.</p>
+          <p>Could not load dashboard data.</p>
           <Button variant="outline" size="sm" onClick={() => fetchStats()}>
             <RefreshCcw className="mr-2 size-4" />
-            Thử lại
+            Try again
           </Button>
         </CardContent>
       </Card>
@@ -267,23 +267,23 @@ export default function DashboardTab() {
 
   const cards = [
     {
-      label: "Người dùng",
+      label: "Users",
       value: stats.totalUsers,
-      sub: `+${stats.newUsersToday} đăng ký hôm nay`,
+      sub: `+${stats.newUsersToday} sign-ups today`,
       icon: Users,
       accent: "bg-blue-500/10 text-blue-600",
     },
     {
-      label: "Bài viết",
+      label: "Posts",
       value: stats.totalPosts,
-      sub: `+${stats.postsToday} bài viết hôm nay`,
+      sub: `+${stats.postsToday} posts today`,
       icon: FileText,
       accent: "bg-emerald-500/10 text-emerald-600",
     },
     {
-      label: "Report chờ",
+      label: "Pending reports",
       value: stats.pendingReports,
-      sub: stats.pendingReports > 0 ? "Cần xem xét" : "Không có report mới",
+      sub: stats.pendingReports > 0 ? "Needs review" : "No new reports",
       icon: Flag,
       accent:
         stats.pendingReports > 0
@@ -303,7 +303,7 @@ export default function DashboardTab() {
           </div>
           <Button variant="outline" size="sm" onClick={() => fetchStats(true)} disabled={refreshing}>
             <RefreshCcw className={`mr-2 size-4 ${refreshing ? "animate-spin" : ""}`} />
-            Làm mới
+            Refresh
           </Button>
         </CardContent>
       </Card>

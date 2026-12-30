@@ -43,6 +43,7 @@ export async function PUT(
       where: { id: postId },
       data: {
         content,
+        updatedAt: new Date(),
         aiScore: null,
         aiFlag: null,
         attachments: {

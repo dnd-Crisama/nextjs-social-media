@@ -102,7 +102,7 @@ model Post {
   reports             Report[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime? @updatedAt
+  updatedAt DateTime?
 
   @@index([groupId])
   @@index([userId, createdAt])

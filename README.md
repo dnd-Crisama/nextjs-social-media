@@ -175,8 +175,11 @@ NEXT_PUBLIC_BASE_URL="http://localhost:3000"
 # =========================
 # AI Moderation
 # =========================
-AI_MODERATION_API_KEY=...
+AI_MODERATION_URL="https://your-moderation-service.example"
+AI_MODERATION_SECRET="your_optional_shared_secret"
 ```
+
+The moderation service receives only post and comment text at `POST {AI_MODERATION_URL}/predict` with a `{ "text": "..." }` body. It should return `{ "score": 0.0, "action": "ALLOW" | "FLAG" | "DELETE" }`. Media attachments are not sent to the service.
 
 ### Run the Application
 

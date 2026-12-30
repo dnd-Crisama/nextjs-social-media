@@ -2,6 +2,7 @@ import { validateRequest } from "@/auth";
 import prisma from "@/lib/prisma";
 import { getPostDataInclude } from "@/lib/types";
 import { updatePostSchema } from "@/lib/validation";
+import { moderatePost } from "@/lib/aiModeration";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function PUT(
@@ -42,6 +43,8 @@ export async function PUT(
       where: { id: postId },
       data: {
         content,
+        aiScore: null,
+        aiFlag: null,
         attachments: {
           deleteMany: {},
           ...(mediaIds.length > 0 && {
@@ -51,6 +54,13 @@ export async function PUT(
       },
       include: getPostDataInclude(user.id),
     });
+
+    moderatePost(updatedPost.id, user.id, content)
+      .then(({ deleted, banned }) => {
+        if (deleted) console.log(`[moderation] Post ${updatedPost.id} auto-removed`);
+        if (banned) console.log(`[moderation] User ${user.id} banned for 24h`);
+      })
+      .catch((moderationError) => console.error("[moderation] error:", moderationError));
 
     return NextResponse.json(updatedPost);
   } catch (error) {

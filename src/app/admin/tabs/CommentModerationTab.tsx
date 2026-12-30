@@ -16,7 +16,9 @@ type LogUser = {
 type Log = {
   id: string;
   userId: string;
-  commentId: string;
+  contentType: "COMMENT" | "POST";
+  commentId?: string;
+  postId?: string;
   content: string;
   aiScore: number;
   aiFlag: string;
@@ -29,7 +31,7 @@ export default function CommentModerationTab() {
   const [logs, setLogs] = useState<Log[]>([]);
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(true);
-  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
+  const [deletingContentId, setDeletingContentId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const fetchLogs = async (flag = "") => {
@@ -67,25 +69,40 @@ export default function CommentModerationTab() {
     }
   };
 
-  const handleDeleteComment = async (commentId: string) => {
-    setDeletingCommentId(commentId);
+  const handleDeleteContent = async (log: Log) => {
+    const isPost = log.contentType === "POST";
+    const contentId = isPost ? log.postId : log.commentId;
+    if (!contentId) return;
+
+    setDeletingContentId(contentId);
     try {
-      const res = await fetch('/api/admin/moderation/delete-comment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ commentId }),
-      });
+      const res = await fetch(
+        isPost
+          ? '/api/admin/moderation/delete-post'
+          : '/api/admin/moderation/delete-comment',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(isPost ? { postId: contentId } : { commentId: contentId }),
+        },
+      );
       if (res.ok) {
-        toast({ description: 'Comment deleted.' });
+        toast({ description: isPost ? 'Post removed.' : 'Comment deleted.' });
         fetchLogs(filter);
       } else {
         const data = await res.json();
-        toast({ variant: 'destructive', description: data.error || 'Failed to delete comment.' });
+        toast({
+          variant: 'destructive',
+          description: data.error || `Failed to ${isPost ? 'remove post' : 'delete comment'}.`,
+        });
       }
     } catch {
-      toast({ variant: 'destructive', description: 'Failed to delete comment.' });
+      toast({
+        variant: 'destructive',
+        description: `Failed to ${isPost ? 'remove post' : 'delete comment'}.`,
+      });
     } finally {
-      setDeletingCommentId(null);
+      setDeletingContentId(null);
     }
   };
 
@@ -119,7 +136,7 @@ export default function CommentModerationTab() {
           <table className="w-full text-sm">
             <thead className="bg-muted/50">
               <tr>
-                {["User", "Violations", "Comment", "AI Score", "Flag", "Action", "Date", ""].map((h) => (
+                {["User", "Violations", "Content", "AI Score", "Flag", "Action", "Date", ""].map((h) => (
                   <th key={h} className="px-4 py-3 text-left font-semibold whitespace-nowrap">
                     {h}
                   </th>
@@ -157,6 +174,9 @@ export default function CommentModerationTab() {
                   </td>
 
                   <td className="px-4 py-3 max-w-[200px]">
+                    <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      {log.contentType}
+                    </span>
                     <p className="truncate text-muted-foreground italic" title={log.content}>
                       "{log.content}"
                     </p>
@@ -186,10 +206,14 @@ export default function CommentModerationTab() {
                       size="sm"
                       variant="destructive"
                       className="h-8 text-xs font-semibold"
-                      disabled={deletingCommentId === log.commentId}
-                      onClick={() => handleDeleteComment(log.commentId)}
+                      disabled={deletingContentId === (log.postId ?? log.commentId)}
+                      onClick={() => handleDeleteContent(log)}
                     >
-                      {deletingCommentId === log.commentId ? 'Deleting...' : 'Delete'}
+                      {deletingContentId === (log.postId ?? log.commentId)
+                        ? 'Removing...'
+                        : log.contentType === 'POST'
+                          ? 'Remove post'
+                          : 'Delete comment'}
                     </Button>
                   </td>
                 </tr>

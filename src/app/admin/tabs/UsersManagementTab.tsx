@@ -47,7 +47,9 @@ type SortOption = 'CREATED_DESC' | 'VIOLATION_DESC';
 
 interface ViolationLog {
   id: string;
-  commentId: string;
+  contentType: 'COMMENT' | 'POST';
+  commentId?: string;
+  postId?: string;
   content: string;
   aiScore: number;
   aiFlag: string;
@@ -118,7 +120,7 @@ export default function UsersManagementTab() {
   const [violationDialogOpen, setViolationDialogOpen] = useState(false);
   const [violationLogs, setViolationLogs] = useState<ViolationLog[]>([]);
   const [loadingViolations, setLoadingViolations] = useState(false);
-  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
+  const [deletingContentId, setDeletingContentId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const fetchUsers = (q: string, p: number, status: string, sort: SortOption) => {
@@ -247,17 +249,26 @@ export default function UsersManagementTab() {
     fetchViolationDetails(user.id);
   };
 
-  const handleDeleteViolationComment = async (commentId: string) => {
-    setDeletingCommentId(commentId);
+  const handleDeleteViolationContent = async (log: ViolationLog) => {
+    const isPost = log.contentType === 'POST';
+    const contentId = isPost ? log.postId : log.commentId;
+    if (!contentId) return;
+
+    setDeletingContentId(contentId);
     try {
-      const res = await fetch('/api/admin/moderation/delete-comment', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ commentId }),
-      });
+      const res = await fetch(
+        isPost
+          ? '/api/admin/moderation/delete-post'
+          : '/api/admin/moderation/delete-comment',
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(isPost ? { postId: contentId } : { commentId: contentId }),
+        },
+      );
       if (res.ok) {
-        toast({ description: 'Comment deleted.' });
+        toast({ description: isPost ? 'Post removed.' : 'Comment deleted.' });
         if (selected) {
           fetchViolationDetails(selected.id);
         }
@@ -269,7 +280,7 @@ export default function UsersManagementTab() {
     } catch {
       toast({ variant: 'destructive', description: 'Could not connect to the server.' });
     } finally {
-      setDeletingCommentId(null);
+      setDeletingContentId(null);
     }
   };
 
@@ -482,7 +493,7 @@ export default function UsersManagementTab() {
               <table className="w-full text-sm">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-4 py-3 text-left font-medium">Comment</th>
+                    <th className="px-4 py-3 text-left font-medium">Content</th>
                     <th className="px-4 py-3 text-center font-medium">AI Score</th>
                     <th className="px-4 py-3 text-center font-medium">Flag</th>
                     <th className="px-4 py-3 text-center font-medium">Action</th>
@@ -494,6 +505,7 @@ export default function UsersManagementTab() {
                   {violationLogs.map((log) => (
                     <tr key={log.id} className="border-t hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3 max-w-[260px] text-xs text-muted-foreground truncate" title={log.content}>
+                        <span className="mr-2 font-semibold uppercase">{log.contentType}</span>
                         {log.content}
                       </td>
                       <td className="px-4 py-3 text-center font-mono font-medium">{log.aiScore.toFixed(3)}</td>
@@ -506,10 +518,14 @@ export default function UsersManagementTab() {
                         <Button
                           size="sm"
                           variant="destructive"
-                          disabled={deletingCommentId === log.commentId}
-                          onClick={() => handleDeleteViolationComment(log.commentId)}
+                          disabled={deletingContentId === (log.postId ?? log.commentId)}
+                          onClick={() => handleDeleteViolationContent(log)}
                         >
-                          {deletingCommentId === log.commentId ? 'Deleting...' : 'Delete comment'}
+                          {deletingContentId === (log.postId ?? log.commentId)
+                            ? 'Removing...'
+                            : log.contentType === 'POST'
+                              ? 'Remove post'
+                              : 'Delete comment'}
                         </Button>
                       </td>
                     </tr>

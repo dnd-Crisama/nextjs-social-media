@@ -53,6 +53,7 @@ model User {
   isBanned         Boolean   @default(false)
   bannedUntil      DateTime?
   moderationLogs   CommentModerationLog[] @relation("UserModerationLogs")
+  postModerationLogs PostModerationLog[] @relation("UserPostModerationLogs")
   banReason String?
 
   createdAt DateTime @default(now())
@@ -88,6 +89,8 @@ model Post {
   content             String
   userId              String
   status PostStatus @default(PUBLISHED)
+  aiScore             Float?
+  aiFlag              String?
   user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   groupId             String?
   group               Group?         @relation(fields: [groupId], references: [id], onDelete: Cascade)
@@ -165,6 +168,23 @@ model CommentModerationLog {
   @@index([aiFlag])
   @@index([createdAt])
   @@map("comment_moderation_logs")
+}
+
+model PostModerationLog {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  user      User     @relation("UserPostModerationLogs", fields: [userId], references: [id], onDelete: Cascade)
+  content   String
+  aiScore   Float
+  aiFlag    String
+  action    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([aiFlag])
+  @@index([createdAt])
+  @@map("post_moderation_logs")
 }
 
 

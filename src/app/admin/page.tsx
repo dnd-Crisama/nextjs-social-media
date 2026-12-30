@@ -67,7 +67,7 @@ export default function AdminPage() {
         <TabsTrigger className="w-full justify-start" value="users">Users</TabsTrigger>
         <TabsTrigger className="w-full justify-start" value="groups">Groups</TabsTrigger>
         <TabsTrigger className="w-full justify-start" value="frames">Frame Management</TabsTrigger>
-        <TabsTrigger className="w-full justify-start" value="moderation">Comment Moderation</TabsTrigger>
+        <TabsTrigger className="w-full justify-start" value="moderation">AI Moderation</TabsTrigger>
         <TabsTrigger className="w-full justify-start" value="users-activity">User Activity</TabsTrigger>
         <TabsTrigger className="w-full justify-start" value="audit-logs">Audit Logs</TabsTrigger>
       </TabsList>

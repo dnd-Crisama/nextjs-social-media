@@ -4,6 +4,7 @@ import { validateRequest } from "@/auth";
 import prisma from "@/lib/prisma";
 import { getPostDataInclude } from "@/lib/types";
 import { createPostSchema, updatePostSchema } from "@/lib/validation";
+import { moderatePost } from "@/lib/aiModeration";
 
 export async function submitPost(input: {
   content: string;
@@ -57,6 +58,13 @@ export async function submitPost(input: {
     return post;
   });
 
+  moderatePost(newPost.id, user.id, content)
+    .then(({ deleted, banned }) => {
+      if (deleted) console.log(`[moderation] Post ${newPost.id} auto-removed`);
+      if (banned) console.log(`[moderation] User ${user.id} banned for 24h`);
+    })
+    .catch((error) => console.error("[moderation] error:", error));
+
   return newPost;
 }
 
@@ -95,6 +103,8 @@ export async function updatePost(input: {
       where: { id: postId },
       data: {
         content,
+        aiScore: null,
+        aiFlag: null,
         attachments: {
           set: mediaIds.map((id) => ({ id })),
         },
@@ -104,6 +114,13 @@ export async function updatePost(input: {
 
     return post;
   });
+
+  moderatePost(updatedPost.id, user.id, content)
+    .then(({ deleted, banned }) => {
+      if (deleted) console.log(`[moderation] Post ${updatedPost.id} auto-removed`);
+      if (banned) console.log(`[moderation] User ${user.id} banned for 24h`);
+    })
+    .catch((error) => console.error("[moderation] error:", error));
 
   return updatedPost;
 }
